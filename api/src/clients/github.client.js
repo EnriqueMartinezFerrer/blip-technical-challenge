@@ -24,6 +24,7 @@ function buildHeaders(token) {
     'User-Agent': 'blip-technical-challenge',
   };
 
+  // El token es opcional, pero permite aumentar el límite de peticiones de GitHub.
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -34,6 +35,7 @@ function buildHeaders(token) {
 export async function fetchOrgRepositoriesPage({ baseUrl, org, page, token, timeoutMs, fetchImpl = fetch }) {
   const url = buildOrgReposUrl({ baseUrl, org, page });
   const controller = new AbortController();
+  // Cancela la petición para que el chatbot no quede esperando indefinidamente.
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   let response;
@@ -51,6 +53,7 @@ export async function fetchOrgRepositoriesPage({ baseUrl, org, page, token, time
     clearTimeout(timeoutId);
   }
 
+  // Comprobamos que la respuesta de GitHub sea válida antes de seguir procesándola.
   if (!response.ok) {
     throw githubApiError();
   }

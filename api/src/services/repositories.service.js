@@ -33,6 +33,7 @@ async function collectOldestCSharpRepositories(fetchPage) {
   const matches = [];
   let page = 1;
 
+  // Sigue paginando hasta encontrar cinco repositorios de C# o llegar a la última página.
   while (true) {
     const repos = await fetchPage(page);
     matches.push(...repos.filter((repo) => repo.language === TARGET_LANGUAGE));
@@ -45,6 +46,7 @@ async function collectOldestCSharpRepositories(fetchPage) {
     page += 1;
   }
 
+  // Nos quedamos con los cinco más antiguos una vez ordenados por fecha de creación.
   return matches
     .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
     .slice(0, TARGET_COUNT);
@@ -61,6 +63,7 @@ function defaultFetchPage(page) {
 }
 
 export async function getOldestCSharpRepositories({ fetchPage = defaultFetchPage } = {}) {
+  // Evita consultar GitHub de nuevo mientras la caché siga siendo válida.
   if (isCacheValid()) {
     return cachedRepositories;
   }
